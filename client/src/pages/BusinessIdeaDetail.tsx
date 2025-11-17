@@ -15,6 +15,10 @@ import {
   DialogContent,
   DialogActions,
   TextField,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
   Alert,
   CircularProgress,
   List,
@@ -81,6 +85,8 @@ const BusinessIdeaDetail: React.FC = () => {
   });
   const [generatingPlan, setGeneratingPlan] = useState(false);
   const [generatingProjection, setGeneratingProjection] = useState(false);
+  const [projectionDialogOpen, setProjectionDialogOpen] = useState(false);
+  const [financialProjectionData, setFinancialProjectionData] = useState<any | null>(null);
 
   useEffect(() => {
     if (id) {
@@ -162,9 +168,37 @@ const BusinessIdeaDetail: React.FC = () => {
         location: idea.location || 'Musanze',
         budget: idea.budget_range || '50000-200000',
       });
-      
-      // Navigate to financial projection page or show success message
-      navigate(`/projections/${response.data.projectionId || idea.id}`);
+      // Normalize and parse possible projection payloads so we render structured data
+      const payload = response.data;
+      let proj: any = null;
+
+      // try several common locations for the projection in the response
+      proj = payload?.financialProjection ?? payload?.financial_projection ?? payload?.financial_projections ?? payload?.projection ?? payload;
+
+      // If payload is a string, try to JSON.parse it (or extract JSON substring)
+      const tryParseString = (s: string) => {
+        try {
+          return JSON.parse(s);
+        } catch (e) {
+          // try extracting a JSON substring (in case the model returned text + JSON)
+          const m = s.match(/\{[\s\S]*\}/);
+          if (m) {
+            try {
+              return JSON.parse(m[0]);
+            } catch (e2) {
+              return s; // fallback to raw string
+            }
+          }
+          return s;
+        }
+      };
+
+      if (typeof proj === 'string') {
+        proj = tryParseString(proj);
+      }
+
+      setFinancialProjectionData(proj || null);
+      setProjectionDialogOpen(true);
     } catch (err: any) {
       setError('Failed to generate financial projection');
       console.error('Generate financial projection error:', err);
@@ -173,12 +207,64 @@ const BusinessIdeaDetail: React.FC = () => {
     }
   };
 
+  // Recursive renderer for JSON objects to readable JSX
+  const RenderValue: React.FC<{ value: any }> = ({ value }) => {
+    if (value == null) return <Typography variant="body2" color="text.secondary">—</Typography>;
+    // If it's a primitive string, try to parse JSON inside it so we can render structured content
+    if (typeof value === 'string') {
+      // attempt to parse JSON embedded in a string
+      try {
+        const parsed = JSON.parse(value);
+        // render parsed structure
+        return <RenderValue value={parsed} />;
+      } catch (e) {
+        // try extracting JSON substring
+        const m = value.match(/\{[\s\S]*\}/);
+        if (m) {
+          try {
+            const parsed = JSON.parse(m[0]);
+            return <RenderValue value={parsed} />;
+          } catch (e2) {
+            // fallthrough to render raw string
+          }
+        }
+        return <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap' }}>{String(value)}</Typography>;
+      }
+    }
+    if (typeof value === 'number' || typeof value === 'boolean') {
+      return <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap' }}>{String(value)}</Typography>;
+    }
+    if (Array.isArray(value)) {
+      return (
+        <List dense>
+          {value.map((item, idx) => (
+            <ListItem key={idx} sx={{ pl: 0 }}>
+              <ListItemText primary={<RenderValue value={item} />} />
+            </ListItem>
+          ))}
+        </List>
+      );
+    }
+    // object
+    return (
+      <Box>
+        {Object.entries(value).map(([k, v]) => (
+          <Box key={k} sx={{ mb: 1 }}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>{k.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase())}</Typography>
+            <Box sx={{ pl: 2 }}><RenderValue value={v} /></Box>
+          </Box>
+        ))}
+      </Box>
+    );
+  };
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'draft': return 'default';
-      case 'active': return 'success';
-      case 'paused': return 'warning';
-      case 'completed': return 'info';
+      case 'in_progress': return 'warning';
+      case 'completed': return 'success';
+      case 'paused': return 'error';
+      case 'archived': return 'info';
       default: return 'default';
     }
   };
@@ -226,7 +312,7 @@ const BusinessIdeaDetail: React.FC = () => {
           </Typography>
           <Box display="flex" gap={1} alignItems="center">
             <Chip 
-              label={idea.status.toUpperCase()} 
+              label={idea.status === 'in_progress' ? 'In Progress' : idea.status.charAt(0).toUpperCase() + idea.status.slice(1)} 
               color={getStatusColor(idea.status) as any}
               size="small"
             />
@@ -545,6 +631,22 @@ const BusinessIdeaDetail: React.FC = () => {
                 inputProps={{ min: 0, max: 100 }}
               />
             </Grid>
+            <Grid item xs={12} sm={4}>
+              <FormControl fullWidth>
+                <InputLabel id="status-select-label">Status</InputLabel>
+                <Select
+                  labelId="status-select-label"
+                  label="Status"
+                  value={editData.status}
+                  onChange={(e) => setEditData({ ...editData, status: String(e.target.value) })}
+                >
+                  <MenuItem value="draft">Draft</MenuItem>
+                  <MenuItem value="in_progress">In Progress</MenuItem>
+                  <MenuItem value="completed">Completed</MenuItem>
+                  <MenuItem value="paused">Paused</MenuItem>
+                </Select>
+              </FormControl>
+            </Grid>
           </Grid>
         </DialogContent>
         <DialogActions>
@@ -554,6 +656,72 @@ const BusinessIdeaDetail: React.FC = () => {
           <Button onClick={handleUpdate} variant="contained">
             Update
           </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Financial Projection Dialog */}
+      <Dialog
+        open={projectionDialogOpen}
+        onClose={() => setProjectionDialogOpen(false)}
+        fullWidth
+        maxWidth="md"
+      >
+        <DialogTitle>Financial Projection</DialogTitle>
+        <DialogContent dividers>
+          {financialProjectionData ? (
+            <Box sx={{ '& h3': { color: 'primary.main' } }}>
+              <Typography variant="h6" gutterBottom>{financialProjectionData.title || 'Financial Projections'}</Typography>
+              <Box sx={{ mt: 1 }}>
+                {financialProjectionData.businessDetails && (
+                  <Box sx={{ mb: 2 }}>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Business Details</Typography>
+                    <Box sx={{ pl: 2 }}>
+                      <RenderValue value={financialProjectionData.businessDetails} />
+                    </Box>
+                  </Box>
+                )}
+
+                {financialProjectionData.assumptions && (
+                  <Box sx={{ mb: 2 }}>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Assumptions</Typography>
+                    <Box sx={{ pl: 2 }}>
+                      <RenderValue value={financialProjectionData.assumptions} />
+                    </Box>
+                  </Box>
+                )}
+
+                {financialProjectionData.revenueProjections && (
+                  <Box sx={{ mb: 2 }}>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Revenue Projections</Typography>
+                    <Box sx={{ pl: 2 }}>
+                      <RenderValue value={financialProjectionData.revenueProjections} />
+                    </Box>
+                  </Box>
+                )}
+
+                {financialProjectionData.expenseProjections && (
+                  <Box sx={{ mb: 2 }}>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Expense Projections</Typography>
+                    <Box sx={{ pl: 2 }}>
+                      <RenderValue value={financialProjectionData.expenseProjections} />
+                    </Box>
+                  </Box>
+                )}
+
+                {/* Fallback: render whole object if fields are different */}
+                {!financialProjectionData.revenueProjections && !financialProjectionData.expenseProjections && (
+                  <Box>
+                    <RenderValue value={financialProjectionData} />
+                  </Box>
+                )}
+              </Box>
+            </Box>
+          ) : (
+            <Typography>No projection data available</Typography>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setProjectionDialogOpen(false)}>Close</Button>
         </DialogActions>
       </Dialog>
     </Box>

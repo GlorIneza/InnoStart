@@ -43,7 +43,7 @@ router.post('/generate-ideas', authenticateToken, [
 
       // Get the created idea
       const newIdea = await query(
-        'SELECT id, title, description, industry, target_market, initial_investment, expected_revenue, success_probability, created_at FROM business_ideas WHERE id = ?',
+        'SELECT id, title, description, industry, target_market, initial_investment, expected_revenue, success_probability, status, created_at FROM business_ideas WHERE id = ?',
         [result.insertId]
       );
 

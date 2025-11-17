@@ -203,9 +203,11 @@ const BusinessIdeas: React.FC = () => {
 
   const getStatusColor = (status: string) => {
     switch (status) {
+      case 'draft': return 'default';
       case 'completed': return 'success';
       case 'in_progress': return 'warning';
       case 'paused': return 'error';
+      case 'archived': return 'info';
       default: return 'default';
     }
   };
@@ -358,6 +360,7 @@ const BusinessIdeas: React.FC = () => {
                   <MenuItem value="in_progress">In Progress</MenuItem>
                   <MenuItem value="completed">Completed</MenuItem>
                   <MenuItem value="paused">Paused</MenuItem>
+                  <MenuItem value="archived">Archived</MenuItem>
                 </Select>
               </FormControl>
             </Grid>
@@ -416,7 +419,7 @@ const BusinessIdeas: React.FC = () => {
                     {idea.title}
                   </Typography>
                   <Chip
-                    label={idea.status}
+                    label={idea.status === 'in_progress' ? 'In Progress' : idea.status.charAt(0).toUpperCase() + idea.status.slice(1)}
                     color={getStatusColor(idea.status) as any}
                     size="small"
                   />

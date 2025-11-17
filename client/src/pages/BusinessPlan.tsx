@@ -91,6 +91,18 @@ const BusinessPlan: React.FC = () => {
     return formatted;
   };
 
+  // Determine if a section's content should be considered empty
+  const isEmptySectionContent = (content: string | null | undefined) => {
+    if (!content) return true;
+    const trimmed = String(content).trim();
+    if (!trimmed) return true;
+    // Treat plain empty JSON objects/arrays or literal 'null' as empty
+    if (trimmed === '{}' || trimmed === '[]' || trimmed.toLowerCase() === 'null') return true;
+    // Also treat content that's only braces (with possible whitespace) as empty
+    if (/^\{\s*\}$/g.test(trimmed)) return true;
+    return false;
+  };
+
   // Special formatting for financial projections with enhanced table design
   const formatFinancialProjections = (content: string | null) => {
     if (!content) return '';
@@ -619,7 +631,7 @@ const BusinessPlan: React.FC = () => {
                 </Box>
               ) : (
                 <Box>
-                  {businessPlan?.[section.key as keyof BusinessPlanData] ? (
+                  {!isEmptySectionContent(businessPlan?.[section.key as keyof BusinessPlanData] as string | null) ? (
                     <Box sx={{ 
                       p: 2, 
                       bgcolor: 'background.paper', 
@@ -786,9 +798,9 @@ const BusinessPlan: React.FC = () => {
                            }
                         }}
                          dangerouslySetInnerHTML={{
-                           __html: section.key === 'financial_projections' 
-                             ? formatFinancialProjections(String(businessPlan[section.key as keyof BusinessPlanData] || ''))
-                             : formatContentForDisplay(String(businessPlan[section.key as keyof BusinessPlanData] || ''))
+                          __html: section.key === 'financial_projections' 
+                            ? formatFinancialProjections(String(businessPlan?.[section.key as keyof BusinessPlanData] || ''))
+                            : formatContentForDisplay(String(businessPlan?.[section.key as keyof BusinessPlanData] || ''))
                          }}
                       />
                     </Box>

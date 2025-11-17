@@ -1,5 +1,5 @@
 {
-  "name": "innostart-pro",
+  "name": "InnoStart",
   "version": "1.0.0",
   "description": "AI-powered business guidance platform for Rwandan entrepreneurs",
   "main": "server/index.js",

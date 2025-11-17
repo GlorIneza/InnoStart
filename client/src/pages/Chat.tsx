@@ -64,12 +64,35 @@ const Chat: React.FC = () => {
 
   useEffect(() => {
     fetchBusinessIdeas();
+    // restore previously selected idea (if any) so we return to the same conversation
+    try {
+      const storedSel = localStorage.getItem('chat:selectedIdea');
+      const sel = storedSel === null ? '' : (storedSel === '' ? '' : Number(storedSel));
+      setSelectedIdea((prev) => prev || sel);
+
+      // load stored messages for that selection (or general)
+      const key = `chat:${sel || 'general'}`;
+      const raw = localStorage.getItem(key);
+      if (raw) setMessages(JSON.parse(raw));
+    } catch (e) {
+      console.warn('Failed to restore chat selection/messages:', e);
+    }
     scrollToBottom();
   }, []);
 
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
+
+  // persist messages to localStorage whenever they change
+  useEffect(() => {
+    const key = `chat:${selectedIdea || 'general'}`;
+    try {
+      localStorage.setItem(key, JSON.stringify(messages));
+    } catch (e) {
+      console.warn('Failed to persist chat messages:', e);
+    }
+  }, [messages, selectedIdea]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -135,12 +158,41 @@ const Chat: React.FC = () => {
 
   const handleClearChat = () => {
     setMessages([]);
+    const key = `chat:${selectedIdea || 'general'}`;
+    try {
+      localStorage.removeItem(key);
+    } catch (e) {
+      console.warn('Failed to clear stored chat:', e);
+    }
     setError('');
   };
 
   const handleIdeaChange = (ideaId: number | '') => {
+    // persist current messages before switching
+    const currentKey = `chat:${selectedIdea || 'general'}`;
+    try {
+      localStorage.setItem(currentKey, JSON.stringify(messages));
+    } catch (e) {
+      console.warn('Failed to persist chat before switching:', e);
+    }
+
     setSelectedIdea(ideaId);
-    setMessages([]);
+    try {
+      localStorage.setItem('chat:selectedIdea', ideaId ? String(ideaId) : '');
+    } catch (e) {
+      console.warn('Failed to persist selected idea:', e);
+    }
+
+    // load messages for the newly selected idea (or general)
+    const key = `chat:${ideaId || 'general'}`;
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) setMessages(JSON.parse(raw));
+      else setMessages([]);
+    } catch (e) {
+      console.warn('Failed to load stored chat for selected idea:', e);
+      setMessages([]);
+    }
   };
 
   const suggestedQuestions = [

@@ -62,18 +62,22 @@ const Dashboard: React.FC = () => {
 
   const getStatusColor = (status: string) => {
     switch (status) {
+      case 'draft': return 'default';
       case 'completed': return 'success';
       case 'in_progress': return 'warning';
       case 'paused': return 'error';
+      case 'archived': return 'info';
       default: return 'default';
     }
   };
 
   const getStatusIcon = (status: string) => {
     switch (status) {
+      case 'draft': return <LightbulbIcon />;
       case 'completed': return <CheckCircleIcon />;
       case 'in_progress': return <ScheduleIcon />;
       case 'paused': return <ScheduleIcon />;
+      case 'archived': return <ScheduleIcon />;
       default: return <LightbulbIcon />;
     }
   };
@@ -96,14 +100,24 @@ const Dashboard: React.FC = () => {
     );
   }
 
-  const chartData = [
-    { name: 'Jan', ideas: 2, revenue: 1200 },
-    { name: 'Feb', ideas: 3, revenue: 1900 },
-    { name: 'Mar', ideas: 4, revenue: 2800 },
-    { name: 'Apr', ideas: 2, revenue: 1500 },
-    { name: 'May', ideas: 5, revenue: 3200 },
-    { name: 'Jun', ideas: 3, revenue: 2100 },
-  ];
+  // Generate last 6 months data points
+  const getLastSixMonths = () => {
+    const months = [];
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const now = new Date();
+    
+    for (let i = 5; i >= 0; i--) {
+      const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      months.push({
+        name: monthNames[date.getMonth()],
+        ideas: Math.floor(Math.random() * 5) + 1, // Replace with actual data from dashboardData
+        revenue: Math.floor(Math.random() * 2500) + 1000, // Replace with actual data from dashboardData
+      });
+    }
+    return months;
+  };
+
+  const chartData = getLastSixMonths();
 
   const industryData = dashboardData?.topIndustries?.map((industry: any) => ({
     name: industry.industry,

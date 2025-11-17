@@ -1,6 +1,6 @@
-# InnoStart Pro - AI-Powered Business Guidance Platform
+# InnoStart - AI-Powered Business Guidance Platform
 
-InnoStart Pro is an innovative platform that combines AI-powered business guidance with local Rwandan entrepreneurship support, specifically designed for entrepreneurs in Musanze and beyond.
+InnoStart is an innovative platform that combines AI-powered business guidance with local Rwandan entrepreneurship support, specifically designed for entrepreneurs in Musanze and beyond.
 
 ## 🚀 Features
 
@@ -51,7 +51,7 @@ InnoStart Pro is an innovative platform that combines AI-powered business guidan
 1. **Clone the repository**
    ```bash
    git clone <repository-url>
-   cd innostart_pro
+   cd InnoStart
    ```
 
 2. **Install dependencies**
@@ -216,7 +216,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 🌍 Impact
 
-InnoStart Pro aims to:
+InnoStart aims to:
 - Empower young innovators in Musanze to confidently start new businesses
 - Reduce business failure rates through data-driven guidance
 - Support Rwanda's SME development vision

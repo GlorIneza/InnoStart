@@ -90,7 +90,7 @@ const Homepage: React.FC = () => {
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
               <BusinessIcon sx={{ fontSize: 32, color: 'primary.main' }} />
               <Typography variant="h5" component="div" sx={{ fontWeight: 'bold', color: 'primary.main' }}>
-                InnoStart Pro
+                InnoStart
               </Typography>
             </Box>
             <Box sx={{ display: 'flex', gap: 2 }}>
@@ -143,16 +143,17 @@ const Homepage: React.FC = () => {
                 gutterBottom
                 sx={{ fontWeight: 700, mb: 3 }}
               >
-                Empower Your Entrepreneurial Journey with AI
+                Welcome to InnoStart!
               </Typography>
               <Typography
                 variant="h6"
                 component="p"
                 sx={{ mb: 4, opacity: 0.95, lineHeight: 1.8 }}
               >
-                InnoStart Pro is your AI-powered business guidance platform, specifically designed for 
-                entrepreneurs in Musanze and beyond. Get personalized business ideas, comprehensive plans, 
-                and expert guidance to turn your dreams into reality.
+                
+                Your AI-powered business guidance platform designed for entrepreneurs who want to start or grow 
+                their businesses in Musanze. Get personalized business ideas, detailed business plans, and 
+                smart financial insights — all tailored to your goals and location.
               </Typography>
               <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
                 <Button
@@ -257,8 +258,8 @@ const Homepage: React.FC = () => {
           <Grid container spacing={6} alignItems="center">
             <Grid item xs={12} md={6}>
               <Typography variant="h3" component="h2" gutterBottom sx={{ fontWeight: 700 }}>
-                Why Choose InnoStart Pro?
-              </Typography>
+                    Why Choose InnoStart?
+                  </Typography>
               <Typography variant="body1" color="text.secondary" sx={{ mb: 4, lineHeight: 1.8 }}>
                 We combine cutting-edge AI technology with local expertise to provide you with 
                 the most relevant and actionable business guidance for your region.
@@ -286,7 +287,7 @@ const Homepage: React.FC = () => {
                   Ready to Start Your Journey?
                 </Typography>
                 <Typography variant="body1" sx={{ mb: 4, opacity: 0.95 }}>
-                  Join thousands of entrepreneurs who are using InnoStart Pro to turn their 
+                  Join thousands of entrepreneurs who are using InnoStart to turn their 
                   business ideas into reality. Get started today for free!
                 </Typography>
                 <Button
@@ -326,14 +327,14 @@ const Homepage: React.FC = () => {
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
                 <BusinessIcon sx={{ fontSize: 28, color: 'primary.main' }} />
                 <Typography variant="h6" sx={{ fontWeight: 'bold', color: 'white' }}>
-                  InnoStart Pro
+                  InnoStart
                 </Typography>
               </Box>
               <Typography variant="body2" sx={{ mb: 2 }}>
                 Empowering entrepreneurs in Musanze, Rwanda and beyond with AI-powered business guidance.
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                © 2024 InnoStart Pro. All rights reserved.
+                © 2025 InnoStart. All rights reserved.
               </Typography>
             </Grid>
             <Grid item xs={12} md={6}>

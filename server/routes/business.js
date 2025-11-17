@@ -79,7 +79,7 @@ router.put('/ideas/:id', authenticateToken, [
   body('initial_investment').optional().isNumeric(),
   body('expected_revenue').optional().isNumeric(),
   body('success_probability').optional().isFloat({ min: 0, max: 100 }),
-  body('status').optional().isIn(['draft', 'active', 'completed', 'archived'])
+  body('status').optional().isIn(['draft', 'in_progress', 'completed', 'paused', 'archived'])
 ], async (req, res) => {
   try {
     const errors = validationResult(req);
